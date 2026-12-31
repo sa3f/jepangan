@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar Hiragana & Katakana</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff1f2,#ffe4e6,#fff7ed);min-height:100vh;color:#1f2937;padding:16px}
+.wrap{max-width:900px;margin:0 auto}header{text-align:center;padding:20px 10px}
+header h1{color:#be123c;font-size:32px}header p{color:#9f1239;margin-top:6px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0;position:sticky;top:10px;z-index:10}
+nav button,.btn{background:#be123c;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(190,18,60,.25);display:inline-block;text-align:center}
+nav button.active{background:#881337}nav button:not(.active){background:#fff;color:#be123c}
+.btn.secondary{background:#fff;color:#be123c;border:2px solid #fda4af}.btn.modeAktif{background:#881337;color:#fff;border:2px solid #881337}
+.card{background:#fff;border-radius:24px;padding:22px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;margin-top:16px}
+.kana{background:#fff1f2;border:2px solid #fecdd3;border-radius:16px;padding:12px 4px;text-align:center;cursor:pointer}
+.kana.selected{background:#be123c;color:#fff}.kana b{font-size:30px;display:block}.kana span{font-size:13px}
+.big{font-size:90px;text-align:center;color:#be123c;line-height:1.1}.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.choice{display:block;width:100%;text-align:left;background:#fff1f2;border:2px solid #fecdd3;padding:16px;border-radius:16px;margin:10px 0;font-size:18px;font-weight:700;cursor:pointer}
+.choice.correct{background:#dcfce7;border-color:#22c55e}.choice.wrong{background:#fee2e2;border-color:#ef4444}
+select{padding:12px;border-radius:12px;border:2px solid #fda4af;font-weight:700;max-width:92vw}
+.canvasWrap{position:relative;width:320px;height:320px;max-width:92vw;margin:16px auto;background:#fff;border:3px dashed #fda4af;border-radius:20px;overflow:hidden;touch-action:none}
+.ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:240px;color:rgba(190,18,60,.15);pointer-events:none}
+#canvas{position:absolute;inset:0;width:100%;height:100%}
+.strokeNum{position:absolute;width:28px;height:28px;border-radius:50%;background:#be123c;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);pointer-events:none;border:2px solid #fff;z-index:3}
+.score{font-size:22px;font-weight:800;color:#be123c}
+.badge{display:inline-block;background:#ffe4e6;color:#be123c;padding:6px 14px;border-radius:999px;font-weight:800;margin:6px}
+#scanPreview{max-width:260px;max-height:340px;border-radius:16px;border:3px solid #fecdd3;margin:14px auto;display:none}
+input[type=file]{display:none}.small{font-size:14px;color:#6b7280;line-height:1.5}
+.camWrap{position:relative;width:320px;max-width:92vw;margin:16px auto}
+#camVideo{width:100%;border-radius:20px;border:3px solid #fda4af;background:#000}
+.camBox{position:absolute;inset:12%;border:4px dashed #be123c;border-radius:16px;pointer-events:none}
+.camBox.kartu{inset:3% 8%;border-color:#2563eb}.camBox.tm{inset:3% 8%;border-color:#7c3aed}
+.progressOuter{height:18px;background:#ffe4e6;border-radius:999px;overflow:hidden;margin:14px 0}
+.progressInner{height:100%;width:0%;background:#be123c;transition:width .3s}
+.guideBox{background:#fff1f2;border:2px solid #fecdd3;border-radius:20px;padding:18px;margin-top:16px}
+.guideChar{font-size:110px;line-height:1.1;color:#be123c;font-weight:800}
+.exampleBig{font-size:26px;font-weight:800;color:#881337;margin-top:10px}
+.tmBox{background:#f5f3ff;border:2px solid #ddd6fe;border-radius:20px;padding:18px;margin-top:16px;text-align:left}
+.tmBox pre{background:#fff;border-radius:12px;padding:12px;overflow:auto;font-size:13px;margin-top:10px}
+@media(max-width:480px){header h1{font-size:26px}.big{font-size:72px}.ghost{font-size:200px}.guideChar{font-size:84px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🌸 Belajar Hiragana &amp; Katakana</h1><p>Belajar huruf Jepang jadi mudah dan menyenangkan!</p></header>
+<nav>
+<button type="button" data-menu="beranda" class="active">Beranda</button>
+<button type="button" data-menu="materi">Materi</button>
+<button type="button" data-menu="kuis">Kuis</button>
+<button type="button" data-menu="menulis">Latihan Menulis</button>
+<button type="button" data-menu="scan">Scan Gambar</button>
+<button type="button" data-menu="webcam">Scanner Webcam</button>
+</nav>
+
+<section id="beranda">
+<div class="card center"><h2>Selamat Datang!</h2><br>
+<p><b>Hiragana</b> digunakan untuk kata asli Jepang, misalnya さくら (sakura).</p><br>
+<p><b>Katakana</b> digunakan untuk kata serapan dan nama hewan/benda, misalnya ネコ (neko = kucing).</p><br>
+<p>🃏 <b>Kartu Anak:</b> bingkai merah = Hiragana, bingkai biru = Katakana.<br>🤖 <b>Teachable Machine:</b> model offline dari folder <b>model</b>.</p>
+<div class="row"><button type="button" class="btn" onclick="showMenu('materi')">Mulai Belajar</button>
+<button type="button" class="btn secondary" onclick="showMenu('kuis')">Langsung Kuis</button>
+<button type="button" class="btn secondary" onclick="showMenu('webcam')">📷 Scanner &amp; Latih Dataset</button></div></div>
+<div class="card center"><p>Skor Terbaik Kuis</p><p class="score" id="bestScore">0 / 100</p></div>
+</section>
+
+<section id="materi" class="hidden">
+<div class="card"><div class="row" style="margin:0">
+<button type="button" class="btn" id="btnHira" onclick="setMateri('hiragana')">Hiragana</button>
+<button type="button" class="btn secondary" id="btnKata" onclick="setMateri('katakana')">Katakana</button></div>
+<div class="grid" id="grid"></div></div>
+<div class="card center"><div class="big" id="dChar">あ</div><h2 id="dRomaji">a</h2>
+<p id="dExample" class="exampleBig"></p>
+<div class="row"><button type="button" class="btn" onclick="speak(current.char)">🔊 Dengarkan Huruf</button>
+<button type="button" class="btn secondary" onclick="speakExample(current)">🔊 Dengarkan Kata Contoh</button>
+<button type="button" class="btn" onclick="practiceThis()">✍️ Latihan Menulis Huruf Ini</button></div></div>
+</section>
+
+<section id="kuis" class="hidden">
+<div class="card center" id="quizStart"><h2>Pilih Jenis Kuis</h2><br>
+<select id="quizType"><option value="hiragana">Hiragana</option><option value="katakana">Katakana</option><option value="campuran">Campuran</option></select>
+<div class="row"><button type="button" class="btn" onclick="startQuiz()">Mulai Kuis 10 Soal</button></div></div>
+<div class="card hidden" id="quizBox"><p><b id="qInfo"></b> &nbsp; <span class="score" id="qScore"></span></p>
+<div class="big" id="qChar"></div><div id="choices"></div>
+<p id="feedback" class="center" style="font-weight:800;font-size:18px;min-height:28px"></p>
+<div class="row"><button type="button" class="btn hidden" id="nextBtn" onclick="nextQuestion()">Soal Berikutnya</button></div></div>
+<div class="card center hidden" id="quizEnd"><h2>Kuis Selesai! 🎉</h2><br><p class="score" id="finalScore"></p>
+<div class="row"><button type="button" class="btn" onclick="startQuiz()">Main Lagi</button>
+<button type="button" class="btn secondary" onclick="showMenu('beranda')">Ke Beranda</button></div></div>
+</section>
+
+<section id="menulis" class="hidden">
+<div class="card center"><h2>Latihan Menulis</h2>
+<p id="writeInfo" style="margin-top:8px;font-weight:700"></p>
+<p class="small">Ikuti nomor <b>1 → 2 → 3 → ...</b> sebagai urutan awal goresan.</p>
+<div class="canvasWrap"><div class="ghost" id="ghost">あ</div><canvas id="canvas" width="320" height="320"></canvas><div id="strokeLayer"></div></div>
+<p id="strokeInfo" class="badge"></p>
+<div class="row"><button type="button" class="btn secondary" onclick="clearCanvas()">Hapus</button>
+<button type="button" class="btn" onclick="randomWrite()">Huruf Acak Berikutnya</button>
+<button type="button" class="btn secondary" onclick="speakExample(writeCurrent)">🔊 Suara Kata Contoh</button>
+<button type="button" class="btn secondary" id="toggleNumBtn" onclick="toggleNumbers()">Sembunyikan Nomor</button></div></div>
+</section>
+
+<section id="scan" class="hidden">
+<div class="card center"><h2>📷 Scan Gambar Huruf / Kartu</h2>
+<p class="small" style="margin-top:10px">Pilih mode sesuai yang difoto. Mode Teachable Machine memakai model offline yang dimuat di menu Scanner Webcam.</p>
+<div class="row modeRow"></div>
+<label class="btn" for="scanInput" style="margin-top:16px">📷 Ambil Foto / Pilih Gambar</label>
+<input type="file" id="scanInput" accept="image/*" capture="environment">
+<img id="scanPreview" alt="Preview scan">
+<p id="scanStatus" style="font-weight:700;color:#be123c;min-height:24px"></p>
+<div id="scanResult" class="hidden"><div class="big" id="scanChar"></div>
+<div><span class="badge" id="scanType"></span><span class="badge" id="scanRomaji"></span><span class="badge" id="scanConf"></span></div>
+<p id="scanExample" class="exampleBig"></p><p class="small" id="scanAlt" style="margin-top:8px"></p>
+<div class="row"><button type="button" class="btn" onclick="speakExample(scanCurrent)">🔊 Sebutkan Huruf &amp; Kata Contoh</button>
+<button type="button" class="btn secondary" onclick="speak(scanCurrent.char)">🔊 Huruf Saja</button>
+<button type="button" class="btn" onclick="setWrite(scanCurrent);showMenu('menulis')">✍️ Latihan Menulis Huruf Ini</button></div></div></div>
+</section>
+
+<section id="webcam" class="hidden">
+<div class="card center"><h2>📷 Scanner Webcam</h2>
+<p class="small">Buka aplikasi lewat localhost supaya webcam dan model offline bisa dibaca.</p>
+<div class="row modeRow"></div>
+<div class="camWrap"><video id="camVideo" autoplay playsinline muted></video><div class="camBox" id="camBox"></div></div>
+<p id="camStatus" style="font-weight:700;color:#be123c;min-height:24px">Kamera belum dinyalakan</p>
+<div class="big" id="camChar">?</div>
+<div><span class="badge" id="camType">Jenis: -</span><span class="badge" id="camRomaji">Dibaca: -</span><span class="badge" id="camConf">Kemiripan: 0%</span></div>
+<p id="camExample" class="exampleBig"></p>
+<div class="row"><button type="button" class="btn" onclick="startCamera()">▶️ Nyalakan Kamera</button>
+<button type="button" class="btn secondary" onclick="stopCamera()">⏹️ Matikan</button>
+<button type="button" class="btn secondary" onclick="speakExample(camCurrent)">🔊 Sebutkan Kata Contoh</button></div>
+<div class="tmBox"><h3 class="center">🤖 Model Teachable Machine Offline</h3>
+<p class="small" style="margin-top:10px">Model dibaca dari folder lokal, tanpa internet. Nama class harus seperti <b>Hiragana_ね</b>, <b>Katakana_ネ</b>, dan tambahkan class <b>Kosong</b>.</p>
+<pre>aplikasi-kana/
+├── index.html
+├── lib/
+│   ├── tf.min.js
+│   └── teachablemachine-image.min.js
+└── model/
+    ├── model.json
+    ├── metadata.json
+    └── weights.bin</pre>
+<div class="row"><button type="button" class="btn" onclick="muatModelTM()">⬇️ Muat Model Offline</button></div>
+<p id="tmStatus" class="small center" style="margin-top:12px;font-weight:700">Model belum dimuat.</p></div></div>
+
+<div class="card center"><h2>🎯 Mode Latihan Terpandu</h2>
+<p class="small" style="margin:10px 0">Untuk melatih dataset offline mode Huruf Biasa / Kartu Anak.<br>Model Teachable Machine dilatih di situs Teachable Machine, lalu folder <b>model</b> ditimpa dengan hasil download terbaru.</p>
+<div id="guideSetup">
+<select id="guideType">
+<option value="hiragana5">Hiragana: 5 huruf pertama (あ い う え お)</option>
+<option value="hiragana">Hiragana: semua 46 huruf</option>
+<option value="katakana5">Katakana: 5 huruf pertama (ア イ ウ エ オ)</option>
+<option value="katakana">Katakana: semua 46 huruf</option>
+<option value="campuran">Campuran: 92 huruf</option>
+<option value="kurang">Hanya huruf yang contohnya masih kurang</option></select><br><br>
+<select id="guideTarget"><option value="5">Target 5 contoh per huruf</option>
+<option value="8" selected>Target 8 contoh per huruf (disarankan)</option>
+<option value="10">Target 10 contoh per huruf</option></select>
+<div class="row"><button type="button" class="btn" onclick="startGuide()">▶️ Mulai Mode Terpandu</button></div></div>
+<div id="guideBox" class="guideBox hidden"><p class="badge" id="guideStep"></p>
+<div class="progressOuter"><div class="progressInner" id="guideProgress"></div></div>
+<p style="font-weight:800" id="guidePrompt">Tunjukkan huruf ini:</p>
+<div class="guideChar" id="guideChar">あ</div>
+<p style="font-size:20px;font-weight:800" id="guideLabel"></p>
+<p class="exampleBig" id="guideExample"></p><p class="badge" id="guideCount"></p>
+<p id="guideInstruction" style="font-size:18px;font-weight:700;color:#be123c;margin:12px 0"></p>
+<p id="guideFeedback" class="small" style="min-height:22px;font-weight:700"></p>
+<div class="row"><button type="button" class="btn" onclick="guideSaveCamera()">💾 Simpan dari Webcam</button>
+<label class="btn secondary" for="guideInput">🖼️ Simpan dari Foto</label>
+<input type="file" id="guideInput" accept="image/*" capture="environment"></div>
+<div class="row"><button type="button" class="btn secondary" onclick="speakExample(guideCurrent())">🔊 Dengarkan Kata Contoh</button>
+<button type="button" class="btn secondary" onclick="guideSkip()">⏭️ Lewati</button>
+<button type="button" class="btn secondary" onclick="guideBack()">⬅️ Sebelumnya</button>
+<button type="button" class="btn secondary" onclick="stopGuide()">⏹️ Berhenti</button></div></div>
+<div id="guideDone" class="guideBox hidden"><div style="font-size:64px">🎉</div><h3>Latihan Selesai!</h3>
+<p id="guideDoneText" style="margin:12px 0;font-weight:700"></p>
+<div class="row"><button type="button" class="btn" onclick="downloadHtmlTerbaru()">⬇️ Download HTML Terbaru</button>
+<button type="button" class="btn secondary" onclick="exportDataset()">⬇️ Export Dataset</button>
+<button type="button" class="btn secondary" onclick="resetGuideUI()">Latih Lagi</button></div></div></div>
+
+<div class="card center"><h2>🗂️ Dataset Manual (Offline)</h2>
+<select id="datasetLabel"></select>
+<div class="row"><button type="button" class="btn" onclick="saveDatasetFromCamera()">💾 Simpan dari Webcam</button>
+<label class="btn secondary" for="datasetInput">🖼️ Simpan dari Foto</label>
+<input type="file" id="datasetInput" accept="image/*"></div>
+<p id="datasetInfo" class="badge" style="margin-top:16px"></p>
+<div class="row"><button type="button" class="btn" onclick="downloadHtmlTerbaru()">⬇️ Download HTML Terbaru</button>
+<button type="button" class="btn secondary" onclick="exportDataset()">⬇️ Export Dataset</button>
+<label class="btn secondary" for="importInput">⬆️ Import Dataset</label>
+<input type="file" id="importInput" accept=".json,application/json">
+<button type="button" class="btn secondary" onclick="clearDataset()">🗑️ Hapus Dataset</button></div></div>
+</section>
+</div>
+
+<script>
+var DATASET_BAWAAN = /*DATASET_MULAI*/[]/*DATASET_SELESAI*/;
+
+/* Data kata contoh: sama persis dengan daftar kartu 92 (kata-contoh-kartu-92.csv).
+   Format tiap baris: huruf|romaji|kata contoh|romaji kata|arti|jumlah goresan */
+function parseData(teks,type){
+  return teks.trim().split("\n").map(function(baris){
+    var x=baris.split("|");
+    return {char:x[0],romaji:x[1],ex:x[2],exRomaji:x[3],arti:x[4],strokes:Number(x[5]),type:type};
+  });
+}
+var hiragana=parseData(`
+あ|a|あめ|ame|permen|3
+い|i|いぬ|inu|anjing|2
+う|u|うみ|umi|laut|2
+え|e|えき|eki|stasiun|2
+お|o|おちゃ|ocha|teh|3
+か|ka|かさ|kasa|payung|3
+き|ki|き|ki|pohon|4
+く|ku|くつ|kutsu|sepatu|1
+け|ke|けしごむ|keshigomu|penghapus|3
+こ|ko|こども|kodomo|anak|2
+さ|sa|さくら|sakura|bunga sakura|3
+し|shi|しか|shika|rusa|1
+す|su|すいか|suika|semangka|2
+せ|se|せんせい|sensei|guru|3
+そ|so|そら|sora|langit|1
+た|ta|たまご|tamago|telur|4
+ち|chi|ちず|chizu|peta|2
+つ|tsu|つき|tsuki|bulan|1
+て|te|て|te|tangan|1
+と|to|とり|tori|burung|2
+な|na|なす|nasu|terong|4
+に|ni|にじ|niji|pelangi|3
+ぬ|nu|ぬいぐるみ|nuigurumi|boneka|2
+ね|ne|ねこ|neko|kucing|2
+の|no|のり|nori|rumput laut|1
+は|ha|はな|hana|bunga|3
+ひ|hi|ひよこ|hiyoko|anak ayam|1
+ふ|fu|ふね|fune|kapal|4
+へ|he|へや|heya|kamar|1
+ほ|ho|ほし|hoshi|bintang|4
+ま|ma|まど|mado|jendela|3
+み|mi|みかん|mikan|jeruk|2
+む|mu|むし|mushi|serangga|3
+め|me|めがね|megane|kacamata|2
+も|mo|もも|momo|persik|3
+や|ya|やま|yama|gunung|3
+ゆ|yu|ゆき|yuki|salju|2
+よ|yo|よる|yoru|malam|2
+ら|ra|らくだ|rakuda|unta|2
+り|ri|りんご|ringo|apel|2
+る|ru|るす|rusu|tidak di rumah|1
+れ|re|れいぞうこ|reizouko|kulkas|2
+ろ|ro|ろうそく|rousoku|lilin|1
+わ|wa|わに|wani|buaya|2
+を|wo|ほんをよむ|hon wo yomu|membaca buku|3
+ん|n|ほん|hon|buku|1
+`,"Hiragana");
+
+var katakana=parseData(`
+ア|a|アイス|aisu|es krim|2
+イ|i|イルカ|iruka|lumba-lumba|2
+ウ|u|ウサギ|usagi|kelinci|3
+エ|e|エビ|ebi|udang|3
+オ|o|オレンジ|orenji|jeruk|3
+カ|ka|カメラ|kamera|kamera|2
+キ|ki|キリン|kirin|jerapah|3
+ク|ku|クッキー|kukkii|kue kering|2
+ケ|ke|ケーキ|keeki|kue|3
+コ|ko|コップ|koppu|gelas|2
+サ|sa|サッカー|sakkaa|sepak bola|3
+シ|shi|シャツ|shatsu|kemeja|3
+ス|su|スプーン|supuun|sendok|2
+セ|se|セーター|seetaa|sweater|2
+ソ|so|ソファ|sofa|sofa|2
+タ|ta|タクシー|takushii|taksi|3
+チ|chi|チーズ|chiizu|keju|3
+ツ|tsu|ツナ|tsuna|tuna|3
+テ|te|テレビ|terebi|TV|3
+ト|to|トマト|tomato|tomat|2
+ナ|na|ナマケモノ|namakemono|kukang|2
+ニ|ni|ニンジン|ninjin|wortel|2
+ヌ|nu|ヌードル|nuudoru|mie|2
+ネ|ne|ネコ|neko|kucing|4
+ノ|no|ノート|nooto|buku catatan|1
+ハ|ha|ハンバーガー|hanbaagaa|hamburger|2
+ヒ|hi|ヒツジ|hitsuji|domba|2
+フ|fu|フクロウ|fukurou|burung hantu|1
+ヘ|he|ヘリコプター|herikoputaa|helikopter|1
+ホ|ho|ホットケーキ|hottokeeki|panekuk|4
+マ|ma|マンゴー|mangoo|mangga|2
+ミ|mi|ミルク|miruku|susu|3
+ム|mu|ムービー|muubii|film|2
+メ|me|メロン|meron|melon|2
+モ|mo|モンキー|monkii|monyet|3
+ヤ|ya|ヤギ|yagi|kambing|2
+ユ|yu|ユニフォーム|yunifoomu|seragam|2
+ヨ|yo|ヨット|yotto|perahu layar|3
+ラ|ra|ライオン|raion|singa|2
+リ|ri|リス|risu|tupai|2
+ル|ru|ルビー|rubii|batu rubi|2
+レ|re|レモン|remon|lemon|1
+ロ|ro|ロボット|robotto|robot|3
+ワ|wa|ワッフル|waffuru|wafel|2
+ヲ|wo|ヲタク|wotaku|penggemar anime|3
+ン|n|パン|pan|roti|2
+`,"Katakana");
+
+var strokePos={1:[[32,28]],2:[[30,28],[62,34]],3:[[28,26],[58,30],[42,58]],4:[[28,24],[62,28],[34,52],[66,58]]};
+var materiType="hiragana",current=hiragana[0],writeCurrent=hiragana[0],scanCurrent=hiragana[0],camCurrent=hiragana[0];
+var quiz=[],qIndex=0,score=0,answered=false,showNumbers=true,modeScan="biasa";
+function modeKartu(){return modeScan==="kartu";}
+function modeTM(){return modeScan==="tm";}
+
+function showMenu(id){
+  var menus=["beranda","materi","kuis","menulis","scan","webcam"];
+  for(var i=0;i<menus.length;i++)document.getElementById(menus[i]).classList.toggle("hidden",menus[i]!==id);
+  var btns=document.querySelectorAll("nav button");
+  for(var j=0;j<btns.length;j++)btns[j].classList.toggle("active",btns[j].getAttribute("data-menu")===id);
+  if(id!=="webcam")stopCamera();
+  updateBest();window.scrollTo(0,0);
+}
+var navBtns=document.querySelectorAll("nav button");
+for(var n=0;n<navBtns.length;n++)(function(btn){btn.addEventListener("click",function(){showMenu(btn.getAttribute("data-menu"));});})(navBtns[n]);
+
+function buatTombolMode(){
+  var modes=[["biasa","✏️ Huruf Biasa"],["kartu","🃏 Kartu Anak"],["tm","🤖 Teachable Machine"]];
+  var rows=document.querySelectorAll(".modeRow");
+  for(var r=0;r<rows.length;r++){
+    rows[r].innerHTML="";
+    modes.forEach(function(m){
+      var b=document.createElement("button");
+      b.type="button";b.textContent=m[1];
+      b.className="btn "+(modeScan===m[0]?"modeAktif":"secondary");
+      b.onclick=function(){setModeScan(m[0]);};
+      rows[r].appendChild(b);
+    });
+  }
+}
+function setModeScan(mode){
+  modeScan=mode;buatTombolMode();
+  document.getElementById("camBox").className="camBox"+(mode==="kartu"?" kartu":(mode==="tm"?" tm":""));
+  var pesan={
+    biasa:"Mode Huruf Biasa: arahkan 1 huruf ke tengah kotak.",
+    kartu:"Mode Kartu Anak: tunjukkan seluruh kartu, bingkai merah=Hiragana, biru=Katakana.",
+    tm:"Mode Teachable Machine offline: tunjukkan kartu. Pastikan model sudah dimuat."
+  };
+  document.getElementById("camStatus").textContent=pesan[mode];
+  lastCamChar="";stableCount=0;lastSpokenChar="";
+  if(guideList.length>0)renderGuide(pesan[mode]);
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)){alert("Browser tidak mendukung suara.");return;}
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=0.8;speechSynthesis.speak(u);
+}
+function speakExample(item){
+  if(!("speechSynthesis" in window)){alert("Browser tidak mendukung suara.");return;}
+  speechSynthesis.cancel();
+  var jp=new SpeechSynthesisUtterance(item.char+"。"+item.ex+"。");
+  jp.lang="ja-JP";jp.rate=0.75;
+  var id=new SpeechSynthesisUtterance(item.exRomaji+" artinya "+item.arti+".");
+  id.lang="id-ID";id.rate=0.9;
+  speechSynthesis.speak(jp);speechSynthesis.speak(id);
+}
+function exampleText(item){return item.ex+" ("+item.exRomaji+") = "+item.arti;}
+
+function setMateri(type){
+  materiType=type;
+  document.getElementById("btnHira").className="btn"+(type==="hiragana"?"":" secondary");
+  document.getElementById("btnKata").className="btn"+(type==="katakana"?"":" secondary");
+  renderGrid();
+}
+function renderGrid(){
+  var data=materiType==="hiragana"?hiragana:katakana;
+  var grid=document.getElementById("grid");grid.innerHTML="";
+  data.forEach(function(item){
+    var d=document.createElement("div");
+    d.className="kana"+(item===current?" selected":"");
+    d.innerHTML="<b>"+item.char+"</b><span>"+item.romaji+"</span>";
+    d.onclick=function(){selectKana(item);};
+    grid.appendChild(d);
+  });
+}
+function selectKana(item){
+  current=item;
+  document.getElementById("dChar").textContent=item.char;
+  document.getElementById("dRomaji").textContent=item.romaji;
+  document.getElementById("dExample").textContent=exampleText(item);
+  renderGrid();
+}
+function practiceThis(){setWrite(current);showMenu("menulis");}
+function updateBest(){var b=0;try{b=localStorage.getItem("bestScore")||0;}catch(e){}document.getElementById("bestScore").textContent=b+" / 100";}
+function shuffle(a){return a.slice().sort(function(){return Math.random()-0.5;});}
+
+function startQuiz(){
+  var type=document.getElementById("quizType").value;
+  var pool=type==="hiragana"?hiragana:(type==="katakana"?katakana:hiragana.concat(katakana));
+  quiz=shuffle(pool).slice(0,10);qIndex=0;score=0;
+  document.getElementById("quizStart").classList.add("hidden");
+  document.getElementById("quizEnd").classList.add("hidden");
+  document.getElementById("quizBox").classList.remove("hidden");
+  showQuestion();
+}
+function showQuestion(){
+  answered=false;var q=quiz[qIndex];
+  document.getElementById("qInfo").textContent="Soal "+(qIndex+1)+" / 10";
+  document.getElementById("qScore").textContent="Skor: "+score;
+  document.getElementById("qChar").textContent=q.char;
+  document.getElementById("feedback").textContent="";
+  document.getElementById("nextBtn").classList.add("hidden");
+  var wrong=shuffle(hiragana.concat(katakana).filter(function(x){return x.romaji!==q.romaji;})).slice(0,3);
+  var options=shuffle([q].concat(wrong));
+  var box=document.getElementById("choices");box.innerHTML="";
+  options.forEach(function(opt){
+    var b=document.createElement("button");b.type="button";b.className="choice";b.textContent=opt.romaji;
+    b.onclick=function(){
+      if(answered)return;answered=true;
+      if(opt.romaji===q.romaji){score+=10;b.classList.add("correct");document.getElementById("feedback").textContent="✅ Benar! "+exampleText(q);}
+      else{b.classList.add("wrong");document.getElementById("feedback").textContent="❌ Salah. Jawaban benar: "+q.romaji+" • "+exampleText(q);}
+      for(var i=0;i<box.children.length;i++)if(box.children[i].textContent===q.romaji)box.children[i].classList.add("correct");
+      document.getElementById("qScore").textContent="Skor: "+score;
+      document.getElementById("nextBtn").textContent=qIndex===9?"Lihat Hasil":"Soal Berikutnya";
+      document.getElementById("nextBtn").classList.remove("hidden");
+      speakExample(q);
+    };
+    box.appendChild(b);
+  });
+}
+function nextQuestion(){
+  qIndex++;
+  if(qIndex<10)showQuestion();
+  else{
+    document.getElementById("quizBox").classList.add("hidden");
+    document.getElementById("quizEnd").classList.remove("hidden");
+    document.getElementById("finalScore").textContent="Skor Akhir: "+score+" / 100";
+    try{var best=Number(localStorage.getItem("bestScore")||0);if(score>best)localStorage.setItem("bestScore",score);}catch(e){}
+    updateBest();
+  }
+}
+
+var canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d"),drawing=false;
+ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#be123c";
+function getPos(e){var r=canvas.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*320/r.width,y:(t.clientY-r.top)*320/r.height};}
+function startDraw(e){drawing=true;var p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault();}
+function moveDraw(e){if(!drawing)return;var p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault();}
+function endDraw(){drawing=false;}
+canvas.addEventListener("mousedown",startDraw);canvas.addEventListener("mousemove",moveDraw);window.addEventListener("mouseup",endDraw);
+canvas.addEventListener("touchstart",startDraw,{passive:false});canvas.addEventListener("touchmove",moveDraw,{passive:false});canvas.addEventListener("touchend",endDraw);
+function clearCanvas(){ctx.clearRect(0,0,320,320);}
+function renderStrokeNumbers(){
+  var layer=document.getElementById("strokeLayer");layer.innerHTML="";
+  var nums=[];for(var i=1;i<=writeCurrent.strokes;i++)nums.push(i);
+  document.getElementById("strokeInfo").textContent=writeCurrent.type+" • "+writeCurrent.strokes+" goresan: "+nums.join(" → ");
+  if(!showNumbers)return;
+  (strokePos[writeCurrent.strokes]||strokePos[4]).forEach(function(p,index){
+    var el=document.createElement("div");el.className="strokeNum";el.textContent=index+1;
+    el.style.left=p[0]+"%";el.style.top=p[1]+"%";layer.appendChild(el);
+  });
+}
+function toggleNumbers(){showNumbers=!showNumbers;document.getElementById("toggleNumBtn").textContent=showNumbers?"Sembunyikan Nomor":"Tampilkan Nomor";renderStrokeNumbers();}
+function setWrite(item){
+  writeCurrent=item;
+  document.getElementById("ghost").textContent=item.char;
+  document.getElementById("writeInfo").textContent=item.char+" = "+item.romaji+" • "+exampleText(item);
+  clearCanvas();renderStrokeNumbers();
+}
+function randomWrite(){var all=hiragana.concat(katakana);setWrite(all[Math.floor(Math.random()*all.length)]);}
+
+/* ===== POLA OFFLINE & DATASET ===== */
+var SIZE=48,templates=null;
+function normalize(pts){
+  var minX=SIZE,minY=SIZE,maxX=-1,maxY=-1,x,y;
+  for(y=0;y<SIZE;y++)for(x=0;x<SIZE;x++)if(pts[y*SIZE+x]){
+    if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+  }
+  if(maxX<0)return pts;
+  var w=maxX-minX+1,h=maxY-minY+1,out=new Array(SIZE*SIZE).fill(0);
+  for(y=0;y<SIZE;y++)for(x=0;x<SIZE;x++){
+    var sx=minX+Math.floor(x*w/SIZE),sy=minY+Math.floor(y*h/SIZE);
+    out[y*SIZE+x]=pts[sy*SIZE+sx];
+  }
+  return out;
+}
+function makeBinary(drawFn){
+  var c=document.createElement("canvas");c.width=SIZE;c.height=SIZE;
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,SIZE,SIZE);drawFn(x);
+  var d=x.getImageData(0,0,SIZE,SIZE).data,pts=[];
+  for(var i=0;i<SIZE*SIZE;i++){var gray=(d[i*4]+d[i*4+1]+d[i*4+2])/3;pts.push(gray<160?1:0);}
+  return normalize(pts);
+}
+function makeBinaryHitam(drawFn){
+  var c=document.createElement("canvas");c.width=SIZE;c.height=SIZE;
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,SIZE,SIZE);drawFn(x);
+  var d=x.getImageData(0,0,SIZE,SIZE).data,pts=[];
+  for(var i=0;i<SIZE*SIZE;i++){
+    var r=d[i*4],g=d[i*4+1],b=d[i*4+2];
+    pts.push((r<110&&g<110&&b<110)?1:0);
+  }
+  return normalize(pts);
+}
+function templateFor(item){
+  return makeBinary(function(x){
+    x.fillStyle="#000";x.font="40px sans-serif";x.textAlign="center";x.textBaseline="middle";
+    x.fillText(item.char,SIZE/2,SIZE/2+2);
+  });
+}
+function buildTemplates(){
+  if(templates)return templates;
+  templates=[];
+  var all=hiragana.concat(katakana);
+  for(var i=0;i<all.length;i++)templates.push({item:all[i],pola:templateFor(all[i]),sumber:"bawaan"});
+  return templates;
+}
+function similarity(a,b){
+  var inter=0,union=0;
+  for(var i=0;i<a.length;i++){if(a[i]&&b[i])inter++;if(a[i]||b[i])union++;}
+  return union?inter/union:0;
+}
+function findKana(char,type){
+  var all=hiragana.concat(katakana);
+  for(var i=0;i<all.length;i++)if(all[i].char===char&&all[i].type===type)return all[i];
+  for(var j=0;j<all.length;j++)if(all[j].char===char)return all[j];
+  return null;
+}
+function getDataset(){
+  var lokal=[];
+  try{lokal=JSON.parse(localStorage.getItem("kanaDataset")||"[]");}catch(e){}
+  var gabungan=DATASET_BAWAAN.concat(lokal),unik=[],sudah={};
+  gabungan.forEach(function(d){
+    var kunci=d.type+"|"+d.char+"|"+d.pola;
+    if(!sudah[kunci]){sudah[kunci]=1;unik.push(d);}
+  });
+  return unik;
+}
+function setDataset(data){
+  try{localStorage.setItem("kanaDataset",JSON.stringify(data));updateDatasetInfo();return true;}
+  catch(e){alert("Penyimpanan penuh.");return false;}
+}
+function countDataset(item){
+  return getDataset().filter(function(d){return d.char===item.char&&d.type===item.type;}).length;
+}
+function recognize(pts,jenis){
+  var list=buildTemplates().slice();
+  getDataset().forEach(function(d){
+    var item=findKana(d.char,d.type);if(!item)return;
+    var pola=[];
+    for(var i=0;i<d.pola.length;i++)pola.push(d.pola[i]==="1"?1:0);
+    list.push({item:item,sumber:"dataset",pola:pola});
+  });
+  if(jenis)list=list.filter(function(t){return t.item.type===jenis;});
+  var results=list.map(function(t){return{item:t.item,sumber:t.sumber,score:similarity(pts,t.pola)};});
+  results.sort(function(a,b){return b.score-a.score;});
+  return results;
+}
+function polaJelas(pts){
+  var hitam=0;for(var i=0;i<pts.length;i++)hitam+=pts[i];
+  return hitam>=60&&hitam<=pts.length*0.65;
+}
+function kartuToBinary(sumber,w,h){
+  return makeBinaryHitam(function(x){x.drawImage(sumber,0,0,w*0.45,h*0.30,0,0,SIZE,SIZE);});
+}
+function deteksiWarnaBingkai(sumber,w,h){
+  var c=document.createElement("canvas");c.width=64;c.height=64;
+  var x=c.getContext("2d");x.drawImage(sumber,0,0,w,h,0,0,64,64);
+  var d=x.getImageData(0,0,64,64).data,merah=0,biru=0;
+  for(var i=0;i<d.length;i+=4){
+    var r=d[i],g=d[i+1],b=d[i+2];
+    if(r>150&&g<110&&b<110)merah++;
+    if(b>100&&r<110&&g<160)biru++;
+  }
+  if(merah>biru*1.5)return "Hiragana";
+  if(biru>merah*1.5)return "Katakana";
+  return null;
+}
+function imageToBinary(img){
+  if(modeKartu())return kartuToBinary(img,img.width,img.height);
+  return makeBinary(function(x){
+    var side=Math.min(img.width,img.height);
+    x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,SIZE,SIZE);
+  });
+}
+
+/* ===== TEACHABLE MACHINE OFFLINE (folder lib + model) ===== */
+var modelTM=null,tmBusy=false;
+function muatScript(src){
+  return new Promise(function(resolve,reject){
+    var s=document.createElement("script");
+    s.src=src;s.onload=resolve;
+    s.onerror=function(){reject(new Error("File tidak ditemukan: "+src));};
+    document.head.appendChild(s);
+  });
+}
+function muatModelTM(){
+  var status=document.getElementById("tmStatus");
+  if(location.protocol==="file:"){
+    status.textContent="❌ Aplikasi dibuka lewat file://. Jalankan lewat localhost, misalnya: python -m http.server 8000 lalu buka http://localhost:8000";
+    return;
+  }
+  status.textContent="Memuat library lokal dan model offline...";
+  var janji=Promise.resolve();
+  if(!window.tf)janji=janji.then(function(){return muatScript("lib/tf.min.js");});
+  janji.then(function(){
+    if(!window.tmImage)return muatScript("lib/teachablemachine-image.min.js");
+  }).then(function(){
+    return tmImage.load("./model/model.json","./model/metadata.json");
+  }).then(function(model){
+    modelTM=model;
+    status.textContent="✅ Model offline siap: "+model.getTotalClasses()+" class ("+model.getClassLabels().join(", ")+")";
+    setModeScan("tm");
+  }).catch(function(err){
+    modelTM=null;
+    status.textContent="❌ Model gagal dimuat. Cek folder lib dan model, nama file harus persis. ("+err.message+")";
+  });
+}
+function itemDariClassTM(nama){
+  if(!nama||nama.toLowerCase()==="kosong"||nama.toLowerCase()==="background")return null;
+  var bagian=nama.split("_");
+  if(bagian.length>=2){
+    var jenis=bagian[0].toLowerCase().indexOf("kata")>=0?"Katakana":"Hiragana";
+    return findKana(bagian[bagian.length-1].trim(),jenis);
+  }
+  return findKana(nama.trim(),null);
+}
+function tebakTM(sumber){
+  if(!modelTM)return Promise.reject(new Error("Model belum dimuat"));
+  return modelTM.predict(sumber).then(function(hasil){
+    hasil.sort(function(a,b){return b.probability-a.probability;});
+    return hasil;
+  });
+}
+
+/* ===== SCAN GAMBAR ===== */
+document.getElementById("scanInput").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  var status=document.getElementById("scanStatus");status.textContent="Memindai gambar...";
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    var preview=document.getElementById("scanPreview");preview.src=url;preview.style.display="block";
+    if(modeTM()){
+      if(!modelTM){status.textContent="⚠️ Model offline belum dimuat. Muat dulu di menu Scanner Webcam.";return;}
+      tebakTM(img).then(function(hasil){
+        var terbaik=hasil[0],persen=Math.round(terbaik.probability*100);
+        var item=itemDariClassTM(terbaik.className);
+        if(!item||persen<50){
+          status.textContent="Belum terbaca jelas (teratas: "+terbaik.className+" "+persen+"%).";
+          return;
+        }
+        tampilHasilScan(item,persen,"Teachable Machine offline",hasil.slice(1,4).map(function(r){
+          return r.className+" "+Math.round(r.probability*100)+"%";
+        }).join(" • "));
+      }).catch(function(err){status.textContent="❌ "+err.message;});
+      return;
+    }
+    var jenis=modeKartu()?deteksiWarnaBingkai(img,img.width,img.height):null;
+    var results=recognize(imageToBinary(img),jenis),best=results[0],conf=Math.round(best.score*100);
+    tampilHasilScan(best.item,conf,best.sumber,results.slice(1,4).map(function(r){
+      return r.item.char+" "+r.item.romaji+" ("+r.item.type+", "+Math.round(r.score*100)+"%)";
+    }).join(" • "));
+    if(conf<15)status.textContent="⚠️ Kemiripan rendah. Pastikan seluruh kartu terlihat dan tegak.";
+  };
+  img.onerror=function(){status.textContent="Gambar tidak bisa dibaca.";};
+  img.src=url;e.target.value="";
+});
+function tampilHasilScan(item,persen,sumber,alternatif){
+  scanCurrent=item;
+  document.getElementById("scanResult").classList.remove("hidden");
+  document.getElementById("scanChar").textContent=item.char;
+  document.getElementById("scanType").textContent="Jenis: "+item.type;
+  document.getElementById("scanRomaji").textContent="Dibaca: "+item.romaji;
+  document.getElementById("scanConf").textContent="Keyakinan: "+persen+"% ("+sumber+")";
+  document.getElementById("scanExample").textContent=exampleText(item);
+  document.getElementById("scanAlt").textContent=alternatif?"Kemungkinan lain: "+alternatif:"";
+  document.getElementById("scanStatus").textContent="✅ Terdeteksi: "+item.type+" "+item.char+" dibaca "+item.romaji;
+  speakExample(item);
+}
+
+/* ===== DATASET MANUAL ===== */
+function updateDatasetInfo(){
+  var el=document.getElementById("datasetInfo");
+  if(el)el.textContent="Dataset offline tersimpan: "+getDataset().length+" contoh foto";
+}
+function initDatasetLabel(){
+  var sel=document.getElementById("datasetLabel");sel.innerHTML="";
+  hiragana.concat(katakana).forEach(function(item){
+    var o=document.createElement("option");
+    o.value=item.type+"|"+item.char;
+    o.textContent=item.type+" "+item.char+" ("+item.romaji+") — "+item.ex;
+    sel.appendChild(o);
+  });
+}
+function selectedDatasetItem(){
+  var v=document.getElementById("datasetLabel").value.split("|");
+  return findKana(v[1],v[0]);
+}
+function saveSample(item,pts){
+  var data=getDataset();
+  data.push({char:item.char,type:item.type,pola:pts.join("")});
+  if(setDataset(data)){
+    document.getElementById("camStatus").textContent="✅ Tersimpan: "+item.type+" "+item.char+". Total dataset: "+data.length;
+    return true;
+  }
+  return false;
+}
+function cekModeDataset(){
+  if(modeTM()){
+    alert("Mode Teachable Machine dilatih di situsnya, lalu folder model ditimpa. Untuk dataset offline, ganti ke Huruf Biasa atau Kartu Anak.");
+    return false;
+  }
+  return true;
+}
+function saveDatasetFromCamera(){
+  if(!cekModeDataset())return;
+  var pts=captureCameraBinary();
+  if(!pts){alert("Nyalakan kamera dulu.");return;}
+  if(!polaJelas(pts)){alert("Belum jelas. Tegakkan dan perbaiki cahaya.");return;}
+  saveSample(selectedDatasetItem(),pts);
+}
+document.getElementById("datasetInput").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  if(!cekModeDataset()){e.target.value="";return;}
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){saveSample(selectedDatasetItem(),imageToBinary(img));URL.revokeObjectURL(url);};
+  img.src=url;e.target.value="";
+});
+function exportDataset(){
+  var blob=new Blob([JSON.stringify(getDataset())],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="dataset-hiragana-katakana.json";a.click();URL.revokeObjectURL(a.href);
+}
+document.getElementById("importInput").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(!Array.isArray(data))throw new Error("salah");
+      setDataset(getDataset().concat(data));alert("Dataset berhasil di-import.");
+    }catch(err){alert("File dataset tidak valid.");}
+  };
+  reader.readAsText(file);e.target.value="";
+});
+function clearDataset(){
+  if(confirm("Hapus dataset offline di browser ini?")){
+    localStorage.removeItem("kanaDataset");updateDatasetInfo();
+  }
+}
+function downloadHtmlTerbaru(){
+  stopCamera();
+  var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+  var pola=/\/\*DATASET_MULAI\*\/[\s\S]*?\/\*DATASET_SELESAI\*\//;
+  if(!pola.test(html)){alert("Penanda dataset tidak ditemukan.");return;}
+  html=html.replace(pola,"/*DATASET_MULAI*/"+JSON.stringify(getDataset())+"/*DATASET_SELESAI*/");
+  var blob=new Blob([html],{type:"text/html"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="index.html";a.click();
+  URL.revokeObjectURL(a.href);
+  alert("index.html terbaru terunduh. Simpan menggantikan index.html lama di folder aplikasi-kana, folder lib dan model jangan dihapus.");
+}
+
+/* ===== WEBCAM ===== */
+var camStream=null,camTimer=null,lastCamChar="",stableCount=0,lastSpokenChar="";
+function captureCameraBinary(){
+  var video=document.getElementById("camVideo");
+  if(!video.videoWidth||modeTM())return null;
+  if(modeKartu())return kartuToBinary(video,video.videoWidth,video.videoHeight);
+  return makeBinary(function(x){
+    var side=Math.min(video.videoWidth,video.videoHeight)*0.76;
+    x.drawImage(video,(video.videoWidth-side)/2,(video.videoHeight-side)/2,side,side,0,0,SIZE,SIZE);
+  });
+}
+function startCamera(){
+  var status=document.getElementById("camStatus");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    status.textContent="Webcam tidak didukung / harus dibuka lewat HTTPS atau localhost.";return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})
+  .then(function(stream){
+    camStream=stream;
+    document.getElementById("camVideo").srcObject=stream;
+    status.textContent="Kamera aktif.";
+    if(camTimer)clearInterval(camTimer);
+    camTimer=setInterval(scanCameraFrame,700);
+  }).catch(function(err){
+    status.textContent="Kamera ditolak. Error: "+err.name;
+  });
+}
+function stopCamera(){
+  if(camTimer)clearInterval(camTimer);camTimer=null;
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+  var v=document.getElementById("camVideo");if(v)v.srcObject=null;
+  lastCamChar="";stableCount=0;lastSpokenChar="";
+}
+function tampilHasilKamera(item,persen,sumber,ambang){
+  camCurrent=item;
+  document.getElementById("camChar").textContent=item.char;
+  document.getElementById("camType").textContent="Jenis: "+item.type;
+  document.getElementById("camRomaji").textContent="Dibaca: "+item.romaji;
+  document.getElementById("camConf").textContent="Keyakinan: "+persen+"% ("+sumber+")";
+  document.getElementById("camExample").textContent=exampleText(item);
+  document.getElementById("camStatus").textContent=persen<ambang?
+    "Kurang jelas. Tegakkan kartu dan perbaiki cahaya.":
+    "Terdeteksi: "+item.type+" "+item.char+" dibaca "+item.romaji;
+  var kunci=item.type+"|"+item.char;
+  if(kunci===lastCamChar)stableCount++;
+  else{lastCamChar=kunci;stableCount=1;lastSpokenChar="";}
+  if(persen>=ambang&&stableCount>=3&&lastSpokenChar!==kunci&&guideList.length===0){
+    lastSpokenChar=kunci;speakExample(item);
+  }
+}
+function scanCameraFrame(){
+  var video=document.getElementById("camVideo");
+  if(!video.videoWidth)return;
+  if(modeTM()){
+    if(!modelTM){
+      document.getElementById("camStatus").textContent="Model offline belum dimuat. Tekan Muat Model Offline di bawah.";
+      return;
+    }
+    if(tmBusy)return;
+    tmBusy=true;
+    tebakTM(video).then(function(hasil){
+      tmBusy=false;
+      var terbaik=hasil[0],persen=Math.round(terbaik.probability*100);
+      var item=itemDariClassTM(terbaik.className);
+      if(!item||persen<70){
+        document.getElementById("camStatus").textContent="Belum ada kartu yang terbaca jelas (teratas: "+terbaik.className+" "+persen+"%).";
+        stableCount=0;lastSpokenChar="";
+        return;
+      }
+      tampilHasilKamera(item,persen,"Teachable Machine offline",70);
+    }).catch(function(err){
+      tmBusy=false;
+      document.getElementById("camStatus").textContent="❌ Error: "+err.message;
+    });
+    return;
+  }
+  var pts=captureCameraBinary();if(!pts)return;
+  if(!polaJelas(pts)){
+    document.getElementById("camStatus").textContent=modeKartu()?"Belum ada kartu yang jelas.":"Belum ada huruf yang jelas di dalam kotak.";
+    stableCount=0;return;
+  }
+  var jenis=modeKartu()?deteksiWarnaBingkai(video,video.videoWidth,video.videoHeight):null;
+  var best=recognize(pts,jenis)[0];
+  tampilHasilKamera(best.item,Math.round(best.score*100),best.sumber,15);
+}
+
+/* ===== MODE TERPANDU OFFLINE ===== */
+var guideList=[],guideIndex=0,guideTarget=8,guideSavedThisSession=0;
+var guideVariations=[
+"Posisi tengah, tegak, seluruhnya terlihat.","Geser sedikit ke kiri.","Geser sedikit ke kanan.",
+"Dekatkan sedikit ke kamera.","Jauhkan sedikit dari kamera.","Miringkan sedikit.",
+"Cahaya agak berbeda.","Dipegang tangan seperti saat bermain.",
+"Geser sedikit ke bawah.","Miringkan ke arah sebaliknya."
+];
+function guideCurrent(){
+  if(guideIndex<guideList.length)return guideList[guideIndex];
+  return hiragana[0];
+}
+function startGuide(){
+  if(modeTM()){
+    alert("Mode Terpandu ini untuk dataset offline. Ganti ke Kartu Anak atau Huruf Biasa.");
+    return;
+  }
+  var type=document.getElementById("guideType").value;
+  guideTarget=Number(document.getElementById("guideTarget").value);
+  var pool=[];
+  if(type==="hiragana5")pool=hiragana.slice(0,5);
+  else if(type==="hiragana")pool=hiragana.slice();
+  else if(type==="katakana5")pool=katakana.slice(0,5);
+  else if(type==="katakana")pool=katakana.slice();
+  else if(type==="campuran")pool=hiragana.concat(katakana);
+  else if(type==="kurang")pool=hiragana.concat(katakana).filter(function(item){return countDataset(item)<guideTarget;});
+  guideList=pool.filter(function(item){return countDataset(item)<guideTarget;});
+  guideIndex=0;guideSavedThisSession=0;
+  document.getElementById("guideSetup").classList.add("hidden");
+  document.getElementById("guideDone").classList.add("hidden");
+  if(guideList.length===0){
+    guideList=[];
+    document.getElementById("guideBox").classList.add("hidden");
+    document.getElementById("guideDone").classList.remove("hidden");
+    document.getElementById("guideDoneText").textContent="Semua huruf pilihanmu sudah mencapai target "+guideTarget+" contoh.";
+    return;
+  }
+  document.getElementById("guideBox").classList.remove("hidden");
+  if(!camStream)startCamera();
+  renderGuide("Mulai! Ikuti instruksi di bawah huruf.");
+}
+function renderGuide(feedback){
+  if(guideIndex>=guideList.length){finishGuide();return;}
+  var item=guideCurrent(),sudah=countDataset(item);
+  var contohKe=Math.min(sudah+1,guideTarget);
+  var totalTarget=0,totalSudah=0;
+  guideList.forEach(function(it){totalTarget+=guideTarget;totalSudah+=Math.min(countDataset(it),guideTarget);});
+  var persen=totalTarget?Math.round(totalSudah/totalTarget*100):100;
+  document.getElementById("guideStep").textContent="Huruf "+(guideIndex+1)+" dari "+guideList.length+" • Kemajuan "+persen+"%";
+  document.getElementById("guideProgress").style.width=persen+"%";
+  document.getElementById("guidePrompt").textContent=modeKartu()?"Tunjukkan kartu ini:":"Tunjukkan huruf ini:";
+  document.getElementById("guideChar").textContent=item.char;
+  document.getElementById("guideLabel").textContent=item.type+" "+item.char+" dibaca "+item.romaji;
+  document.getElementById("guideExample").textContent=exampleText(item);
+  document.getElementById("guideCount").textContent="Contoh ke-"+contohKe+" dari "+guideTarget+" • Sudah tersimpan: "+sudah;
+  document.getElementById("guideInstruction").textContent="👉 "+guideVariations[(contohKe-1)%guideVariations.length];
+  document.getElementById("guideFeedback").textContent=feedback||"";
+  document.getElementById("datasetLabel").value=item.type+"|"+item.char;
+}
+function guideAfterSave(item){
+  guideSavedThisSession++;
+  if(countDataset(item)>=guideTarget){
+    guideIndex++;
+    if(guideIndex>=guideList.length){finishGuide();return;}
+    var next=guideCurrent();
+    renderGuide("✅ "+item.char+" selesai! Lanjut: "+next.char+" ("+next.romaji+").");
+    speakExample(next);
+  }else{
+    renderGuide("✅ Tersimpan. Tetap "+item.char+", ubah posisinya sesuai instruksi.");
+  }
+}
+function guideSaveCamera(){
+  if(guideList.length===0||!cekModeDataset())return;
+  var pts=captureCameraBinary();
+  if(!pts){alert("Nyalakan kamera dulu.");return;}
+  if(!polaJelas(pts)){
+    document.getElementById("guideFeedback").textContent="⚠️ Belum jelas. Tegakkan dan perbaiki cahaya.";
+    return;
+  }
+  var item=guideCurrent();
+  if(modeKartu()){
+    var video=document.getElementById("camVideo");
+    var jenis=deteksiWarnaBingkai(video,video.videoWidth,video.videoHeight);
+    if(jenis&&jenis!==item.type){
+      document.getElementById("guideFeedback").textContent="⚠️ Kartunya tertukar: terdeteksi "+jenis+", diminta "+item.type+" "+item.char+".";
+      return;
+    }
+  }
+  if(saveSample(item,pts))guideAfterSave(item);
+}
+document.getElementById("guideInput").addEventListener("change",function(e){
+  var file=e.target.files[0];if(!file||guideList.length===0)return;
+  if(!cekModeDataset()){e.target.value="";return;}
+  var item=guideCurrent();
+  var img=new Image(),url=URL.createObjectURL(file);
+  img.onload=function(){
+    var pts=imageToBinary(img);
+    var jenis=modeKartu()?deteksiWarnaBingkai(img,img.width,img.height):null;
+    URL.revokeObjectURL(url);
+    if(jenis&&jenis!==item.type){
+      document.getElementById("guideFeedback").textContent="⚠️ Kartunya tertukar.";
+      return;
+    }
+    if(!polaJelas(pts)){
+      document.getElementById("guideFeedback").textContent="⚠️ Foto kurang jelas.";
+      return;
+    }
+    if(saveSample(item,pts))guideAfterSave(item);
+  };
+  img.src=url;e.target.value="";
+});
+function guideSkip(){
+  if(guideList.length===0)return;
+  guideIndex++;
+  if(guideIndex>=guideList.length)finishGuide();
+  else renderGuide("Huruf sebelumnya dilewati.");
+}
+function guideBack(){
+  if(guideIndex>0)guideIndex--;
+  renderGuide("Kembali ke huruf sebelumnya.");
+}
+function finishGuide(){
+  document.getElementById("guideBox").classList.add("hidden");
+  document.getElementById("guideDone").classList.remove("hidden");
+  document.getElementById("guideDoneText").textContent="Sesi ini menyimpan "+guideSavedThisSession+" contoh. Total dataset offline "+getDataset().length+" contoh.";
+  guideList=[];guideIndex=0;updateDatasetInfo();
+}
+function stopGuide(){guideList=[];guideIndex=0;resetGuideUI();}
+function resetGuideUI(){
+  document.getElementById("guideBox").classList.add("hidden");
+  document.getElementById("guideDone").classList.add("hidden");
+  document.getElementById("guideSetup").classList.remove("hidden");
+}
+
+initDatasetLabel();
+updateDatasetInfo();
+buatTombolMode();
+selectKana(hiragana[0]);
+setWrite(hiragana[0]);
+updateBest();
+showMenu("beranda");
+</script>
+</body>
+</html>
